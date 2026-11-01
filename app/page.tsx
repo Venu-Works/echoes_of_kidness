@@ -23,7 +23,7 @@ export default async function HomePage() {
         <div className="hero-copy">
           <p className="eyebrow"><span /> A little space for the good in life</p>
           <h1>Some moments<br />deserve to be<br /><em>remembered.</em></h1>
-          <p className="hero-description">Real people. Small acts. Lasting impact. A home for stories of love, respect, gratitude, and kindness that connect us.</p>
+          <p className="hero-description">Real people. Small acts. Lasting impact. A home for stories of love, respect, gratitude, kindness, and cherished memories that connect us.</p>
           <div className="flex flex-wrap gap-3 mt-8">
             <Link href="/stories" className="primary-link">Find a little inspiration <span aria-hidden="true">↗</span></Link>
             <Link href="/submit" className="secondary-link">Share your story <span aria-hidden="true">→</span></Link>
@@ -38,7 +38,7 @@ export default async function HomePage() {
           <div className="art-label">Little stories. Big feelings.</div>
         </div>
       </section>
-      <div className="values-strip"><span>Every story starts with a little</span><Link href="/stories?theme=love">♡ Love</Link><Link href="/stories?theme=respect">✧ Respect</Link><Link href="/stories?theme=gratitude">☼ Gratitude</Link><Link href="/stories?theme=kindness">❋ Kindness</Link></div>
+      <div className="values-strip"><span>Every story starts with a little</span><Link href="/stories?theme=love">♡ Love</Link><Link href="/stories?theme=respect">✧ Respect</Link><Link href="/stories?theme=gratitude">☼ Gratitude</Link><Link href="/stories?theme=kindness">❋ Kindness</Link><Link href="/stories?theme=cherished_memories">☾ Cherished Memories</Link></div>
 
       {/* Featured stories */}
       <section className="max-w-6xl mx-auto px-5 py-16">

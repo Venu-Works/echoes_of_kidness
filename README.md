@@ -69,7 +69,7 @@ Story status and illustration status are separate. A published story can be read
 | Email | Resend |
 | Release automation | GitHub Actions, Vercel CLI, Render API |
 
-Email/password login is implemented. Google, Facebook, and Instagram login are not currently integrated; social-sharing buttons do not authenticate visitors.
+Email/password login is implemented, and **Continue with Google** appears once `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set (see [Google sign-in](DEPLOYMENT.md#google-sign-in)). A Google sign-in with a verified email links to an existing account with the same email. Facebook and Instagram login are not integrated; social-sharing buttons do not authenticate visitors.
 
 ## Run locally
 

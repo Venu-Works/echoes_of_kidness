@@ -14,6 +14,7 @@ const PLACEHOLDER_STYLES: Record<string, string> = {
   respect: "from-blue-100 via-sky-50 to-indigo-100",
   gratitude: "from-amber-100 via-orange-50 to-yellow-100",
   kindness: "from-emerald-100 via-green-50 to-teal-100",
+  cherished_memories: "from-violet-100 via-purple-50 to-fuchsia-100",
 };
 
 const PLACEHOLDER_EMOJI: Record<string, string> = {
@@ -21,6 +22,7 @@ const PLACEHOLDER_EMOJI: Record<string, string> = {
   respect: "🤝",
   gratitude: "🙏",
   kindness: "🌱",
+  cherished_memories: "🕰️",
 };
 
 // Story illustration with a soft themed placeholder while the image is

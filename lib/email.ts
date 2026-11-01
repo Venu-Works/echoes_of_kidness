@@ -48,6 +48,47 @@ export async function sendApprovalEmail(
   }
 }
 
+const FEEDBACK_LABELS: Record<string, string> = {
+  suggestion: "💡 Suggestion",
+  problem: "🛠️ Something's not working",
+  other: "💬 Other",
+};
+
+// Tells the site owners about new feedback. If the visitor left an email,
+// replying to this message goes straight to them.
+export async function sendFeedbackNotification(
+  to: string[],
+  feedback: { type: string; message: string; email: string | null; page: string | null }
+) {
+  if (process.env.EMAIL_ENABLED === "false" || to.length === 0) return;
+  const label = FEEDBACK_LABELS[feedback.type] ?? feedback.type;
+  try {
+    await sendEmail({
+      from: FROM,
+      to,
+      ...(feedback.email ? { replyTo: feedback.email } : {}),
+      subject: `New feedback: ${label}`,
+      html: `
+        <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2 style="color: #44332D;">New feedback on Heart Witness</h2>
+          <p style="color:#75675F;margin:0 0 4px;">${escapeHtml(label)}</p>
+          <blockquote style="margin:16px 0;padding:12px 16px;background:#FAF7F2;border-left:3px solid #B76550;white-space:pre-line;color:#44332D;">${escapeHtml(feedback.message)}</blockquote>
+          <p style="color:#75675F;font-size:14px;">
+            From: ${feedback.email ? escapeHtml(feedback.email) + " (reply to this email to answer them)" : "an anonymous visitor"}<br/>
+            ${feedback.page ? `Page: ${escapeHtml(feedback.page)}` : ""}
+          </p>
+          <a href="${BASE_URL}/admin/feedback"
+             style="display:inline-block;background:#B76550;color:white;padding:10px 20px;border-radius:8px;text-decoration:none;margin-top:8px;">
+            Open the feedback inbox →
+          </a>
+        </div>
+      `,
+    });
+  } catch (err) {
+    console.error("[Email] Failed to send feedback notification:", err);
+  }
+}
+
 export async function sendRejectionEmail(
   to: string,
   storyTitle: string,

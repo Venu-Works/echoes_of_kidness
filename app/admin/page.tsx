@@ -8,6 +8,7 @@ import { authOptions } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Story } from "@/models/Story";
 import { ModerationLog } from "@/models/ModerationLog";
+import { Feedback } from "@/models/Feedback";
 import { AdminActions } from "./AdminActions";
 import { canManageTeam, canModerate, getStaffAccess } from "@/lib/staffRoles";
 
@@ -58,7 +59,7 @@ export default async function AdminPage({
   const since = new Date(Date.now() - REJECTED_WINDOW_DAYS * 24 * 60 * 60 * 1000);
 
   await connectDB();
-  const [stories, reviewCount, rejectedCount] = await Promise.all([
+  const [stories, reviewCount, rejectedCount, newFeedback] = await Promise.all([
     tab === "review"
       ? Story.find({ status: "human_review" }).sort({ submitted_at: -1 }).lean()
       : Story.find({ status: "rejected", submitted_at: { $gte: since } })
@@ -67,6 +68,8 @@ export default async function AdminPage({
           .lean(),
     Story.countDocuments({ status: "human_review" }),
     Story.countDocuments({ status: "rejected", submitted_at: { $gte: since } }),
+    // Only admins see feedback, so only count it for them
+    canManageTeam(access) ? Feedback.countDocuments({ status: "new" }) : Promise.resolve(0),
   ]);
 
   const storyIds = stories.map((s) => s._id);
@@ -93,9 +96,19 @@ export default async function AdminPage({
             Story review queue
           </h1>
           {canManageTeam(access) && (
-            <Link href="/admin/team" className="text-sm text-terracotta-700 hover:underline">
-              Manage moderators →
-            </Link>
+            <div className="flex items-center gap-4 text-sm">
+              <Link href="/admin/feedback" className="text-terracotta-700 hover:underline">
+                Feedback
+                {newFeedback > 0 && (
+                  <span className="ml-1.5 inline-block bg-terracotta-600 text-white text-xs font-semibold rounded-full px-2 py-0.5">
+                    {newFeedback} new
+                  </span>
+                )}
+              </Link>
+              <Link href="/admin/team" className="text-terracotta-700 hover:underline">
+                Manage moderators →
+              </Link>
+            </div>
           )}
         </div>
         <div className="flex flex-wrap gap-2">

@@ -5,13 +5,13 @@ import { z } from "zod";
 const RelevanceResultSchema = z.object({
   relevant: z.boolean(),
   theme_confidence: z.number().min(0).max(1),
-  detected_themes: z.array(z.enum(["love", "respect", "gratitude", "kindness"])),
+  detected_themes: z.array(z.enum(["love", "respect", "gratitude", "kindness", "cherished_memories"])),
   reason: z.string(),
 });
 
-const SYSTEM_PROMPT = `You are a theme relevance evaluator for Heart Witness, a micro-storytelling platform for stories about kindness, gratitude, love, and respect.
+const SYSTEM_PROMPT = `You are a theme relevance evaluator for Heart Witness, a micro-storytelling platform for stories about kindness, gratitude, love, respect, and cherished memories.
 
-## The Four Themes
+## The Five Themes
 
 **Kindness**: Acts of generosity, compassion or care — given or received — especially from strangers, neighbours or unexpected people. Small everyday kindnesses count as much as big gestures.
 
@@ -22,10 +22,12 @@ const SYSTEM_PROMPT = `You are a theme relevance evaluator for Heart Witness, a 
 
 **Gratitude**: Thankfulness for people, experiences, lessons, second chances, small moments, or difficult times that led to growth. Gratitude found through hardship is valid and powerful.
 
+**Cherished Memories**: Fond memories of people, old friendships, shared experiences, and meaningful moments from the past. Remembering someone who touched your life, whether still present, distant, or deceased, belongs here. A warm personal recollection is enough; it need not describe an act of kindness or explicitly express gratitude.
+
 ## Relevant Stories
-- Directly about one of the four themes, even if those exact words aren't used
+- Directly about one of the five themes, even if those exact words aren't used
 - Stories where the theme is the emotional core, even if told indirectly
-- Stories that start with conflict or pain but arrive at a moment of kindness, gratitude, love, or respect
+- Stories that start with conflict or pain but arrive at a moment of kindness, gratitude, love, respect, or cherished memories
 - Stories from any cultural or social context, as long as the theme is present
 
 ## NOT Relevant
@@ -33,8 +35,8 @@ const SYSTEM_PROMPT = `You are a theme relevance evaluator for Heart Witness, a 
 - News articles, listicles, or informational content
 - Promotional content for products or services
 - Rants with no narrative arc or emotional theme
-- Generic creative fiction unrelated to the four themes
-- Off-topic personal anecdotes with no connection to kindness/gratitude/love/respect
+- Generic creative fiction unrelated to the five themes
+- Off-topic personal anecdotes with no connection to kindness/gratitude/love/respect/cherished memories
 
 ## Confidence Scoring
 - 0.9–1.0: Unmistakably on-theme
@@ -49,7 +51,7 @@ Respond ONLY with a valid JSON object — no markdown, no explanation:
 {
   "relevant": boolean,
   "theme_confidence": number from 0.0 to 1.0,
-  "detected_themes": ["kindness", "gratitude", "love", "respect"] (only themes clearly present),
+  "detected_themes": ["kindness", "gratitude", "love", "respect", "cherished_memories"] (only themes clearly present),
   "reason": "One sentence explaining your assessment"
 }`;
 

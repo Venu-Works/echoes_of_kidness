@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sendApprovalEmail, sendRejectionEmail } from "../lib/email";
+import { sendApprovalEmail, sendRejectionEmail, sendFeedbackNotification } from "../lib/email";
 
 test("disabled email skips both notification paths without provider calls or errors", async (context) => {
   const original = process.env.EMAIL_ENABLED;
@@ -10,6 +10,7 @@ test("disabled email skips both notification paths without provider calls or err
   try {
     await sendApprovalEmail("author@example.com", "Test story", "story-1");
     await sendRejectionEmail("author@example.com", "Test story", "Test reason");
+    await sendFeedbackNotification(["owner@example.com"], { type: "suggestion", message: "Please add filters", email: null, page: null });
     assert.equal(fetchSpy.mock.callCount(), 0);
     assert.equal(errorSpy.mock.callCount(), 0);
   } finally {

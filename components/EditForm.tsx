@@ -11,6 +11,7 @@ const THEMES = [
   { value: "respect", label: "🤝 Respect" },
   { value: "gratitude", label: "🙏 Gratitude" },
   { value: "kindness", label: "🌱 Kindness" },
+  { value: "cherished_memories", label: "🕰️ Cherished Memories" },
 ];
 
 function countWords(text: string): number {
@@ -144,7 +145,7 @@ export function EditForm({
         <label className="block text-sm font-semibold text-ink mb-2">
           Themes <span className="text-muted-light font-normal">(select at least one)</span>
         </label>
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-3">
           {THEMES.map(({ value, label }) => (
             <button
               key={value}

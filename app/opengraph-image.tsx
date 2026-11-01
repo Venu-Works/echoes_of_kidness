@@ -12,7 +12,7 @@ export default function OpenGraphImage() {
         Heart Witness
       </div>
       <div style={{ display: "flex", marginTop: 42, fontSize: 66, lineHeight: 1.15, maxWidth: 950 }}>Some moments deserve to be remembered.</div>
-      <div style={{ display: "flex", marginTop: 32, fontSize: 26, color: "#75675F" }}>Real stories of love, respect, gratitude, and kindness.</div>
+      <div style={{ display: "flex", marginTop: 32, fontSize: 26, color: "#75675F" }}>Real stories of love, respect, gratitude, kindness, and cherished memories.</div>
     </div>,
     size
   );

@@ -30,6 +30,8 @@ Use `.env.example` as a list of names, not production values. Configure producti
 | `SITE_URL` | Required | Required | Public HTTPS origin, such as `https://your-domain.com`; no path |
 | `NEXTAUTH_URL` | Required | — | Same origin as `SITE_URL` |
 | `NEXTAUTH_SECRET` | Required | — | Generate at least 32 random bytes and retain across web redeployments |
+| `GOOGLE_CLIENT_ID` | Optional | — | Enables **Continue with Google**; set together with `GOOGLE_CLIENT_SECRET`. See [Google sign-in](#google-sign-in) |
+| `GOOGLE_CLIENT_SECRET` | Optional | — | Secret for the OAuth client above; store only in the host's secret settings |
 | `ADMIN_EMAILS` | Required | — | Comma-separated **owner** emails. Owners are always admins and can't be removed from the website. Add further admins and moderators from **Team** (`/admin/team`) instead of here |
 | `AI_PROVIDER` | — | Optional | `claude` (default) or `gemini` |
 | `ANTHROPIC_API_KEY` | — | If Claude | Text moderation/scene description |
@@ -48,6 +50,17 @@ Use `.env.example` as a list of names, not production values. Configure producti
 | `MONGO_QUEUE_POLL_SECONDS` | — | Optional | Default 5; 1–60. With `QUEUE_BACKEND=mongo`, how often an idle worker checks MongoDB for new jobs |
 
 Redis usage: an idle worker process sends roughly 100,000 Redis commands a month with these defaults (it was about 2 million with BullMQ's own defaults). Run only one worker per Redis database, and use a separate Redis database for local development so testing doesn't use up production's allowance.
+
+### Google sign-in
+
+1. In [Google Cloud Console](https://console.cloud.google.com), create a project and configure the **OAuth consent screen**: app name, support email, logo, and links to `https://<your-domain>/privacy` and `https://<your-domain>/terms`. Request only the default `openid`, `email`, and `profile` scopes, which don't need Google's extended verification.
+2. Create an **OAuth client ID** of type *Web application* with:
+   - Authorised JavaScript origins: `http://localhost:3000` and `https://<your-domain>`
+   - Authorised redirect URIs: `http://localhost:3000/api/auth/callback/google` and `https://<your-domain>/api/auth/callback/google`
+3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env.local` and in the web host's secret settings, then restart or redeploy the web app. The worker doesn't need them.
+4. While the consent screen is in **Testing**, only test users you add in the console can sign in (up to 100). Switch it to **In production** at launch.
+
+Sign-in rules: Google accounts are accepted only when Google reports the email as verified. A verified Google email that matches an existing account (case-insensitively) is linked to that account, so its stories and staff role carry over; an account already linked to a different Google account is never taken over. Email/password sign-in keeps working alongside Google.
 
 ### Queue backend
 

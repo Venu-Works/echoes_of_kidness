@@ -10,6 +10,10 @@ export function validateEnvironment(env, target, production) {
   if (!["redis", "mongo"].includes(backend)) errors.push("QUEUE_BACKEND must be redis or mongo");
   if (backend === "redis") required.push("REDIS_URL");
   if (env.MONGO_QUEUE_POLL_SECONDS && (!Number.isFinite(Number(env.MONGO_QUEUE_POLL_SECONDS)) || Number(env.MONGO_QUEUE_POLL_SECONDS) < 1 || Number(env.MONGO_QUEUE_POLL_SECONDS) > 60)) errors.push("MONGO_QUEUE_POLL_SECONDS must be a number from 1 to 60");
+  // Google sign-in is optional, but half-configured it would silently vanish
+  if (target === "web" && !!env.GOOGLE_CLIENT_ID?.trim() !== !!env.GOOGLE_CLIENT_SECRET?.trim()) {
+    errors.push("Set both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to enable Google sign-in, or neither");
+  }
   const provider = env.AI_PROVIDER || "claude";
   if (target === "worker") {
     if (env.EMAIL_ENABLED !== undefined && !["true", "false"].includes(env.EMAIL_ENABLED)) errors.push("EMAIL_ENABLED must be true or false");

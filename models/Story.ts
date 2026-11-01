@@ -5,7 +5,7 @@ export interface IStoryDoc extends Document {
   display_name: string;
   title: string;
   body: string;
-  theme: ("love" | "respect" | "gratitude" | "kindness")[];
+  theme: ("love" | "respect" | "gratitude" | "kindness" | "cherished_memories")[];
   word_count: number;
   status: "pending" | "approved" | "rejected" | "human_review";
   submitted_at: Date;
@@ -26,7 +26,7 @@ const StorySchema = new Schema<IStoryDoc>({
   display_name: { type: String, required: true },
   title: { type: String, required: true, maxlength: 200 },
   body: { type: String, required: true },
-  theme: [{ type: String, enum: ["love", "respect", "gratitude", "kindness"] }],
+  theme: [{ type: String, enum: ["love", "respect", "gratitude", "kindness", "cherished_memories"] }],
   word_count: { type: Number, required: true },
   status: {
     type: String,

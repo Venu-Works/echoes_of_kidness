@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Share a Story",
-  description: "Share your heartfelt story about kindness, gratitude, love, or respect.",
+  description: "Share your heartfelt story about kindness, gratitude, love, respect, or cherished memories.",
 };
 
 export default async function SubmitPage() {
@@ -17,7 +17,7 @@ export default async function SubmitPage() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-ink mb-2">Share your story</h1>
         <p className="text-muted">
-          Write a heartfelt story about kindness, gratitude, love, or respect in 50–500 words.
+          Write a heartfelt story about kindness, gratitude, love, respect, or cherished memories in 50–500 words.
           All stories are reviewed before publication.
         </p>
       </div>

@@ -20,6 +20,7 @@ const THEME_STYLES: Record<string, string> = {
   respect: "bg-blue-100 text-blue-700",
   gratitude: "bg-amber-100 text-amber-700",
   kindness: "bg-emerald-100 text-emerald-700",
+  cherished_memories: "bg-violet-100 text-violet-700",
 };
 
 const THEME_LABELS: Record<string, string> = {
@@ -27,6 +28,7 @@ const THEME_LABELS: Record<string, string> = {
   respect: "🤝 Respect",
   gratitude: "🙏 Gratitude",
   kindness: "🌱 Kindness",
+  cherished_memories: "🕰️ Cherished Memories",
 };
 
 // Sum of all reaction counts on a story (fields may be missing on older stories)

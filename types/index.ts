@@ -1,5 +1,5 @@
 export type StoryStatus = "pending" | "approved" | "rejected" | "human_review";
-export type ThemeTag = "love" | "respect" | "gratitude" | "kindness";
+export type ThemeTag = "love" | "respect" | "gratitude" | "kindness" | "cherished_memories";
 export const REACTION_TYPES = ["gratitude", "respect", "love", "applause"] as const;
 export type ReactionType = (typeof REACTION_TYPES)[number];
 export type ReactionCounts = Record<ReactionType, number>;

@@ -11,7 +11,7 @@ async function getStories(theme?: string, page = 1) {
   await connectDB();
   const limit = 12;
   const query: Record<string, unknown> = { status: "approved" };
-  if (theme && ["love", "respect", "gratitude", "kindness"].includes(theme)) {
+  if (theme && ["love", "respect", "gratitude", "kindness", "cherished_memories"].includes(theme)) {
     query.theme = theme;
   }
 

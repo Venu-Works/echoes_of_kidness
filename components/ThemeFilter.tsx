@@ -8,6 +8,7 @@ const THEMES = [
   { value: "respect", label: "🤝 Respect" },
   { value: "gratitude", label: "🙏 Gratitude" },
   { value: "kindness", label: "🌱 Kindness" },
+  { value: "cherished_memories", label: "🕰️ Cherished Memories" },
 ];
 
 export function ThemeFilter() {

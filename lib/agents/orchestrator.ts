@@ -34,7 +34,7 @@ export function runOrchestrator(
     reason = `Not a genuine story submission: ${quality.reason}`;
   } else if (!relevance.relevant && relevance.theme_confidence < 0.3) {
     status = "rejected";
-    reason = `Story does not appear to be about kindness, gratitude, love, or respect: ${relevance.reason}`;
+    reason = `Story does not appear to be about kindness, gratitude, love, respect, or cherished memories: ${relevance.reason}`;
   } else if (!quality.quality_pass || !relevance.relevant) {
     // Judgement calls go to a person rather than being rejected by the AI
     status = "human_review";

@@ -23,10 +23,18 @@ export async function POST(req: NextRequest) {
 
   await connectDB();
 
-  const existing = await User.findOne({ email: parsed.data.email });
+  // Case-insensitive, so "Priya@x.com" can't create a second account for "priya@x.com"
+  const existing = await User.findOne({ email: parsed.data.email.trim() })
+    .collation({ locale: "en", strength: 2 })
+    .select("auth_provider");
   if (existing) {
     return NextResponse.json(
-      { error: "An account with this email already exists" },
+      {
+        error:
+          existing.auth_provider === "google"
+            ? "This email is already registered through Google. Please use “Continue with Google”."
+            : "An account with this email already exists",
+      },
       { status: 409 }
     );
   }

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     template: "%s | Heart Witness",
   },
   description:
-    "A home for real stories of kindness, gratitude, love, and respect — shared by the people who experienced them.",
+    "A home for real stories of kindness, gratitude, love, respect, and cherished memories — shared by the people who experienced them.",
   openGraph: {
     siteName: "Heart Witness",
     type: "website",
@@ -42,7 +42,12 @@ export default function RootLayout({
                 <span className="font-serif text-lg">Heart Witness</span>
               </Link>
               <p className="text-xs text-muted">A home for the moments that make us human.</p>
-              <Link href="/submit" className="text-xs text-terracotta-700 hover:underline">Add your voice →</Link>
+              <div className="flex flex-wrap items-center gap-5">
+                <Link href="/privacy" className="text-xs text-muted hover:text-terracotta-700 hover:underline">Privacy</Link>
+                <Link href="/terms" className="text-xs text-muted hover:text-terracotta-700 hover:underline">Terms</Link>
+                <Link href="/feedback" className="text-xs text-muted hover:text-terracotta-700 hover:underline">Share feedback</Link>
+                <Link href="/submit" className="text-xs text-terracotta-700 hover:underline">Add your voice →</Link>
+              </div>
             </div>
           </footer>
         </SessionProvider>

@@ -29,27 +29,36 @@ function getRedis(): IORedis {
   return client;
 }
 
-const WINDOW_SECONDS = 3600;
-
-// One submission per key per hour. Stored in Redis or MongoDB, following
-// QUEUE_BACKEND, so the mongo setting needs no Redis at all.
-export async function checkRateLimit(
-  key: string
-): Promise<{ allowed: boolean; resetIn: number }> {
-  const hashed = createHash("sha256").update(key).digest("hex");
-  return queueBackend() === "mongo" ? checkMongo(hashed) : checkRedis(hashed);
+interface LimitOptions {
+  // Separate counters per kind of action, e.g. "story" or "feedback"
+  bucket: string;
+  max: number;
+  windowSeconds: number;
 }
 
-async function checkMongo(hashed: string): Promise<{ allowed: boolean; resetIn: number }> {
+// Defaults: one story submission per key per hour
+const STORY_LIMIT: LimitOptions = { bucket: "story", max: 1, windowSeconds: 3600 };
+
+// Stored in Redis or MongoDB, following QUEUE_BACKEND, so the mongo setting
+// needs no Redis at all.
+export async function checkRateLimit(
+  key: string,
+  options: LimitOptions = STORY_LIMIT
+): Promise<{ allowed: boolean; resetIn: number }> {
+  const hashed = createHash("sha256").update(key).digest("hex");
+  return queueBackend() === "mongo" ? checkMongo(hashed, options) : checkRedis(hashed, options);
+}
+
+async function checkMongo(hashed: string, { bucket, max, windowSeconds }: LimitOptions): Promise<{ allowed: boolean; resetIn: number }> {
   if (mongoose.connection.readyState !== 1) await connectDB();
-  const id = `story:${hashed}`;
+  const id = `${bucket}:${hashed}`;
   const now = new Date();
   // MongoDB's TTL cleanup can lag by a minute; clear an expired counter first
   await RateLimit.deleteOne({ _id: id, expires_at: { $lte: now } });
   const upsert = () =>
     RateLimit.findOneAndUpdate(
       { _id: id },
-      { $inc: { count: 1 }, $setOnInsert: { expires_at: new Date(now.getTime() + WINDOW_SECONDS * 1000) } },
+      { $inc: { count: 1 }, $setOnInsert: { expires_at: new Date(now.getTime() + windowSeconds * 1000) } },
       { upsert: true, new: true }
     ).lean<{ count: number; expires_at: Date }>();
   let doc;
@@ -61,20 +70,20 @@ async function checkMongo(hashed: string): Promise<{ allowed: boolean; resetIn: 
     doc = await upsert();
   }
   const resetIn = Math.max(1, Math.ceil((doc!.expires_at.getTime() - now.getTime()) / 1000));
-  return { allowed: doc!.count <= 1, resetIn: doc!.count > 1 ? resetIn : 0 };
+  return { allowed: doc!.count <= max, resetIn: doc!.count > max ? resetIn : 0 };
 }
 
-async function checkRedis(hashed: string): Promise<{ allowed: boolean; resetIn: number }> {
+async function checkRedis(hashed: string, { bucket, max, windowSeconds }: LimitOptions): Promise<{ allowed: boolean; resetIn: number }> {
   const redis = getRedis();
-  const redisKey = `rate_limit:story:${hashed}`;
+  const redisKey = `rate_limit:${bucket}:${hashed}`;
 
   // Atomic: a process crash cannot leave a permanent key without an expiry.
   const result = await redis.eval(`
     local count = redis.call('INCR', KEYS[1])
     if count == 1 or redis.call('TTL', KEYS[1]) < 0 then
-      redis.call('EXPIRE', KEYS[1], ${WINDOW_SECONDS})
+      redis.call('EXPIRE', KEYS[1], ARGV[1])
     end
     return {count, redis.call('TTL', KEYS[1])}
-  `, 1, redisKey) as [number, number];
-  return { allowed: result[0] <= 1, resetIn: result[0] > 1 ? Math.max(1, result[1]) : 0 };
+  `, 1, redisKey, windowSeconds) as [number, number];
+  return { allowed: result[0] <= max, resetIn: result[0] > max ? Math.max(1, result[1]) : 0 };
 }

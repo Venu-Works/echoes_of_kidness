@@ -4,7 +4,10 @@ export interface IUserDoc extends Document {
   name: string;
   email: string;
   password_hash?: string;
+  // How the account was first created
   auth_provider: "google" | "facebook" | "twitter" | "credentials" | "anonymous";
+  // Google's stable account ID, set when the account signs in with Google
+  google_id?: string;
   created_at: Date;
 }
 
@@ -17,6 +20,7 @@ const UserSchema = new Schema<IUserDoc>({
     enum: ["google", "facebook", "twitter", "credentials", "anonymous"],
     required: true,
   },
+  google_id: { type: String, unique: true, sparse: true },
   created_at: { type: Date, default: Date.now },
 });
 
