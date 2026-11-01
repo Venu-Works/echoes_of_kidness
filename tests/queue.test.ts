@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { mongoPollSeconds, QUEUE_SETTINGS, queueBackend } from "../lib/queue/config";
 import { afterFailure, retryDelayMs } from "../lib/queue/job";
 
-test("Redis stays the default queue backend", () => {
-  assert.equal(queueBackend({}), "redis");
-  assert.equal(queueBackend({ QUEUE_BACKEND: "" }), "redis");
+test("MongoDB is the default queue backend", () => {
+  assert.equal(queueBackend({}), "mongo");
+  assert.equal(queueBackend({ QUEUE_BACKEND: "" }), "mongo");
   assert.equal(queueBackend({ QUEUE_BACKEND: "redis" }), "redis");
 });
 
@@ -14,7 +14,7 @@ test("QUEUE_BACKEND=mongo switches to MongoDB, ignoring case and spaces", () => 
   assert.equal(queueBackend({ QUEUE_BACKEND: " Mongo " }), "mongo");
 });
 
-test("a mistyped backend fails loudly instead of silently using Redis", () => {
+test("a mistyped backend fails loudly instead of silently selecting a backend", () => {
   for (const value of ["mongodb", "rabbit", "true"]) {
     assert.throws(() => queueBackend({ QUEUE_BACKEND: value }), /QUEUE_BACKEND/);
   }

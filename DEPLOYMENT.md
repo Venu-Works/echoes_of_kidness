@@ -25,7 +25,7 @@ Use `.env.example` as a list of names, not production values. Configure producti
 | Variable | Web | Worker | Notes |
 | --- | --- | --- | --- |
 | `MONGODB_URI` | Required | Required | Same production database; configure least-privilege access and network rules for both hosts |
-| `QUEUE_BACKEND` | Optional | Optional | `redis` (default) or `mongo`. **Set the same value on web and worker** |
+| `QUEUE_BACKEND` | Optional | Optional | `mongo` (default) or `redis`. **Set the same value on web and worker** |
 | `REDIS_URL` | If `redis` | If `redis` | Same production instance; use its external TLS URL where hosts are on different networks. Not needed with `QUEUE_BACKEND=mongo` |
 | `SITE_URL` | Required | Required | Public HTTPS origin, such as `https://your-domain.com`; no path |
 | `NEXTAUTH_URL` | Required | — | Same origin as `SITE_URL` |
@@ -45,7 +45,6 @@ Use `.env.example` as a list of names, not production values. Configure producti
 | `ILLUSTRATION_CONCURRENCY` | — | Optional | Default 2; integer 1–20 |
 | `WORKER_IDLE_WAIT_SECONDS` | — | Optional | Default 120; 5–600. How long an idle worker waits on Redis before checking again. New jobs still start immediately; higher values mean fewer Redis commands |
 | `WORKER_STALLED_CHECK_SECONDS` | — | Optional | Default 300; 30–3600. How often the worker looks for jobs abandoned by a crashed worker. Lower recovers faster but uses more Redis commands |
-
 | `MONGO_QUEUE_POLL_SECONDS` | — | Optional | Default 5; 1–60. With `QUEUE_BACKEND=mongo`, how often an idle worker checks MongoDB for new jobs |
 
 Redis usage: an idle worker process sends roughly 100,000 Redis commands a month with these defaults (it was about 2 million with BullMQ's own defaults). Run only one worker per Redis database, and use a separate Redis database for local development so testing doesn't use up production's allowance.
@@ -54,12 +53,16 @@ Redis usage: an idle worker process sends roughly 100,000 Redis commands a month
 
 `QUEUE_BACKEND` chooses where background jobs and submission rate limits are stored:
 
-- **`redis`** (default): BullMQ on Redis, as described above.
-- **`mongo`**: the `queue_jobs` and `rate_limits` collections in the app's MongoDB. No Redis service or `REDIS_URL` is needed, and there is no per-command quota. The worker checks for new jobs every `MONGO_QUEUE_POLL_SECONDS`, so a new story starts moderation within about 5 seconds instead of instantly.
+- **`redis`**: BullMQ on Redis, as described above.
+- **`mongo`** (default): the `queue_jobs` and `rate_limits` collections in the app's MongoDB. No Redis service or `REDIS_URL` is needed, and there is no per-command quota. The worker checks for new jobs every `MONGO_QUEUE_POLL_SECONDS`, so a new story starts moderation within about 5 seconds instead of instantly.
 
 Both backends keep the same behaviour: duplicate jobs are ignored, failed attempts retry with the same backoff (moderation 3 attempts, illustration 2), and jobs abandoned by a crashed worker are picked up again (Mongo: after their 10-minute lock expires). Finished moderation jobs are kept for 7 days and final failures for 30 days, then removed automatically; illustration jobs are removed when they finish.
 
 To switch, set `QUEUE_BACKEND` on **both** the web host and the worker and redeploy both. Jobs already waiting in the old backend are not moved: let the queue drain first, or afterwards run `npm run queue:recover -- --apply` (moderation) and `npm run backfill-images -- --retry-failed` (images). Approved stories still owed an image are also re-queued automatically by the worker every 10 minutes.
+
+For an existing deployment, stop the worker during the change, set `QUEUE_BACKEND=mongo` in Vercel's Production environment and in Render's worker environment, and keep `MONGODB_URI` pointing to the same database on both services. Set `MONGO_QUEUE_POLL_SECONDS=5` on the worker if you want an explicit value. Release the updated code through the existing tag workflow, then run recovery against the selected backend. `REDIS_URL` can remain configured for a later switch back. No additional GitHub Actions secret is required: the release workflow uses the variables configured on Vercel and Render. Local `.env.local` changes do not update either host.
+
+The Render Blueprint defaults to `QUEUE_BACKEND=mongo` and does not request Redis credentials. To use Upstash, set `QUEUE_BACKEND=redis` and `REDIS_URL` on both hosts. Keep Blueprint settings aligned with the selected backend when syncing an existing service.
 
 Generate the authentication secret on your own machine with `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`, then save it directly in the web host's secret settings. Do not paste it into issues or logs.
 
@@ -75,7 +78,7 @@ These validate configuration shape, not credentials, provider permissions, or co
 ## Set up backing services first
 
 1. Create a production MongoDB database user and permit both web and worker egress networks. Avoid a publicly unrestricted database allowlist; use provider-supported network controls where available. Enable backups and verify the restore procedure.
-2. Provision BullMQ-compatible Redis with persistence and **`maxmemory-policy=noeviction`**. Enable TLS for connections over public networks. Size connections and storage for the web instances and worker consumers. Do not use Redis as a disposable cache for this application.
+2. If using `QUEUE_BACKEND=redis`, provision BullMQ-compatible Redis with persistence and **`maxmemory-policy=noeviction`**. Enable TLS for connections over public networks. Size connections and storage for the web instances and worker consumers. For `QUEUE_BACKEND=mongo`, use the existing MongoDB database; no Redis service is required.
 3. For an initial launch without email, set `EMAIL_ENABLED=false` on the worker and omit `RESEND_API_KEY`/`EMAIL_FROM`. Notifications are skipped, while moderation and illustrations continue. Authors check status in My stories. To enable notifications later, verify a sending domain in Resend, configure `RESEND_API_KEY` and `EMAIL_FROM`, and set `EMAIL_ENABLED=true` for a subsequent tagged release.
 4. Configure Cloudinary and provider API credentials. Check AI model access and set spending/usage alerts.
 5. Prefer nearby regions for web compute, MongoDB, Redis, and Render. `render.yaml` starts with Singapore; select available nearby regions for the other services.

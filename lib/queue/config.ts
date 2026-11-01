@@ -1,14 +1,14 @@
 // Which system holds the job queue (and the submission rate limit).
-// "redis" (default): BullMQ on Redis/Upstash.
-// "mongo": a collection in the app's existing MongoDB — no Redis needed.
+// "redis": BullMQ on Redis/Upstash.
+// "mongo" (default): a collection in the app's existing MongoDB — no Redis needed.
 export type QueueBackend = "redis" | "mongo";
 
 type Env = Record<string, string | undefined>;
 
 export function queueBackend(env: Env = process.env): QueueBackend {
-  const value = (env.QUEUE_BACKEND ?? "redis").trim().toLowerCase();
-  if (value === "" || value === "redis") return "redis";
-  if (value === "mongo") return "mongo";
+  const value = (env.QUEUE_BACKEND ?? "mongo").trim().toLowerCase();
+  if (value === "redis") return "redis";
+  if (value === "" || value === "mongo") return "mongo";
   throw new Error("QUEUE_BACKEND must be redis or mongo");
 }
 

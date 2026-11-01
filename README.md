@@ -6,6 +6,8 @@ Heart Witness is a community storytelling website for real, personal stories of 
 
 The application combines a full-stack Next.js website with background processing for AI-assisted moderation and story illustrations. Submitted stories are reviewed before they appear publicly.
 
+Upcoming work is tracked in [TODO.md](TODO.md), including the domain setup, social sign-in, cookie information, and the vision and motto page.
+
 ## What you can do
 
 - **Read and explore:** browse published stories and filter by love, respect, gratitude, or kindness.
@@ -74,7 +76,7 @@ Email/password login is implemented. Google, Facebook, and Instagram login are n
 ### Requirements
 
 - **Node.js 22.x** and npm; the expected version is recorded in `.nvmrc`.
-- A running MongoDB instance, local or hosted, and a Redis instance unless you set `QUEUE_BACKEND=mongo` (see [Queue backend](DEPLOYMENT.md#queue-backend)).
+- A running MongoDB instance, local or hosted, and optionally Redis when using `QUEUE_BACKEND=redis` (see [Queue backend](DEPLOYMENT.md#queue-backend)).
 - API credentials for the services you want to exercise. Full moderation/illustration/email processing requires the worker's provider credentials.
 
 ### 1. Install dependencies
@@ -93,7 +95,7 @@ Set these for the local web app:
 
 ```dotenv
 MONGODB_URI=mongodb://127.0.0.1:27017/heart-witness
-REDIS_URL=redis://127.0.0.1:6379
+QUEUE_BACKEND=mongo
 SITE_URL=http://localhost:3000
 NEXTAUTH_URL=http://localhost:3000
 NEXTAUTH_SECRET=<generated-secret>
@@ -114,7 +116,7 @@ For the worker, also configure:
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET`.
 - For email notifications, `RESEND_API_KEY` and `EMAIL_FROM`, using a sender domain verified in Resend. To defer email setup, set `EMAIL_ENABLED=false`; moderation and illustrations still run, and authors check status on the website.
 
-Optional settings include `QUEUE_BACKEND` (`redis` or `mongo`; with `mongo`, `REDIS_URL` isn't needed), `GEMINI_IMAGE_MODEL`, `MODERATION_CONCURRENCY`, and `ILLUSTRATION_CONCURRENCY`. See the [full environment-variable reference](DEPLOYMENT.md#environment-variables) for details.
+Optional settings include `QUEUE_BACKEND` (`mongo` by default, or `redis`; with `mongo`, `REDIS_URL` isn't needed), `GEMINI_IMAGE_MODEL`, `MODERATION_CONCURRENCY`, and `ILLUSTRATION_CONCURRENCY`. See the [full environment-variable reference](DEPLOYMENT.md#environment-variables) for details.
 
 `.env.local` is ignored by Git. Configure hosted secrets through the hosting dashboards rather than committing them.
 

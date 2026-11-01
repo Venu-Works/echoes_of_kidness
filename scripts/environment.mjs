@@ -6,7 +6,7 @@ export function validateEnvironment(env, target, production) {
     ? ["MONGODB_URI", "SITE_URL", "GEMINI_API_KEY", "CLOUDINARY_CLOUD_NAME", "CLOUDINARY_API_KEY", "CLOUDINARY_API_SECRET"]
     : ["MONGODB_URI", "SITE_URL", "NEXTAUTH_URL", "NEXTAUTH_SECRET", "ADMIN_EMAILS"];
   // Keep in step with lib/queue/config.ts
-  const backend = (env.QUEUE_BACKEND ?? "redis").trim().toLowerCase() || "redis";
+  const backend = (env.QUEUE_BACKEND ?? "mongo").trim().toLowerCase() || "mongo";
   if (!["redis", "mongo"].includes(backend)) errors.push("QUEUE_BACKEND must be redis or mongo");
   if (backend === "redis") required.push("REDIS_URL");
   if (env.MONGO_QUEUE_POLL_SECONDS && (!Number.isFinite(Number(env.MONGO_QUEUE_POLL_SECONDS)) || Number(env.MONGO_QUEUE_POLL_SECONDS) < 1 || Number(env.MONGO_QUEUE_POLL_SECONDS) > 60)) errors.push("MONGO_QUEUE_POLL_SECONDS must be a number from 1 to 60");

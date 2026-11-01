@@ -18,8 +18,13 @@ services:
         value: claude
       - key: MONGODB_URI
         sync: false
-      - key: REDIS_URL
-        sync: false
+      # Set the same backend on the Vercel web app. MongoDB is the default.
+      - key: QUEUE_BACKEND
+        value: mongo
+      - key: MONGO_QUEUE_POLL_SECONDS
+        value: "5"
+      # To use Redis instead, set QUEUE_BACKEND=redis on both hosts and
+      # add REDIS_URL in their environment settings.
       - key: SITE_URL
         sync: false
       - key: ANTHROPIC_API_KEY

@@ -65,13 +65,17 @@ test("worker rejects unsupported providers and unsafe concurrency", () => {
     assert.ok(validateEnvironment({ ...worker, MODERATION_CONCURRENCY: value }, "worker", true).some((error) => error.includes("MODERATION_CONCURRENCY")));
   }
 });
-test("the Mongo queue backend needs no Redis, while the default still requires it", () => {
+test("Mongo defaults need no Redis, while explicit Redis requires it", () => {
   const { REDIS_URL: _unused, ...withoutRedis } = worker;
   void _unused;
-  assert.ok(validateEnvironment(withoutRedis, "worker", true).some((error) => error.includes("REDIS_URL is required")));
+  assert.deepEqual(validateEnvironment(withoutRedis, "worker", true), []);
+  assert.ok(validateEnvironment({ ...withoutRedis, QUEUE_BACKEND: "redis" }, "worker", true).some((error) => error.includes("REDIS_URL is required")));
   assert.deepEqual(validateEnvironment({ ...withoutRedis, QUEUE_BACKEND: "mongo" }, "worker", true), []);
   const { REDIS_URL: _unusedWeb, ...webWithoutRedis } = web;
   void _unusedWeb;
+  assert.deepEqual(validateEnvironment(webWithoutRedis, "web", true), []);
+  assert.deepEqual(validateEnvironment(webWithoutRedis, "web", true), []);
+  assert.ok(validateEnvironment({ ...webWithoutRedis, QUEUE_BACKEND: "redis" }, "web", true).some((error) => error.includes("REDIS_URL is required")));
   assert.deepEqual(validateEnvironment({ ...webWithoutRedis, QUEUE_BACKEND: "mongo" }, "web", true), []);
 });
 test("unknown queue backends and unsafe Mongo poll intervals are rejected", () => {
