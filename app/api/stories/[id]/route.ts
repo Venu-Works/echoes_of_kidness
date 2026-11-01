@@ -7,6 +7,7 @@ import { Story } from "@/models/Story";
 import { enqueueModeration } from "@/lib/queue/queue";
 import { moderationJobId } from "@/lib/queue/jobId";
 import { checkRateLimit } from "@/lib/rateLimit";
+import { EDITABLE_STATUSES } from "@/lib/storyLifecycle";
 
 export async function GET(
   _req: NextRequest,
@@ -72,8 +73,14 @@ export async function PATCH(
 
   await connectDB();
 
-  // Only allow editing own rejected stories
-  const story = await Story.findOne({ _id: id, user_id: userId, status: "rejected" });
+  // Authors can edit their own story in any status; it goes back through
+  // moderation, so a published story leaves the site until re-approved
+  let story;
+  try {
+    story = await Story.findOne({ _id: id, user_id: userId, status: { $in: EDITABLE_STATUSES } });
+  } catch {
+    return NextResponse.json({ error: "Invalid story ID" }, { status: 400 });
+  }
   if (!story) {
     return NextResponse.json(
       { error: "Story not found or cannot be edited" },

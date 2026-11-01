@@ -7,11 +7,14 @@ export interface IStoryDoc extends Document {
   body: string;
   theme: ("love" | "respect" | "gratitude" | "kindness" | "cherished_memories")[];
   word_count: number;
-  status: "pending" | "approved" | "rejected" | "human_review";
+  // "withdrawn": the author stopped it from being published
+  status: "pending" | "approved" | "rejected" | "human_review" | "withdrawn";
   submitted_at: Date;
   published_at: Date | null;
   image_url: string | null;
   image_status: "none" | "pending" | "ready" | "failed";
+  // A moderator's correction for the next illustration, e.g. "show the bus"
+  image_guidance: string | null;
   read_count: number;
   reactions: {
     gratitude: number;
@@ -30,7 +33,7 @@ const StorySchema = new Schema<IStoryDoc>({
   word_count: { type: Number, required: true },
   status: {
     type: String,
-    enum: ["pending", "approved", "rejected", "human_review"],
+    enum: ["pending", "approved", "rejected", "human_review", "withdrawn"],
     default: "pending",
   },
   submitted_at: { type: Date, default: Date.now },
@@ -41,6 +44,7 @@ const StorySchema = new Schema<IStoryDoc>({
     enum: ["none", "pending", "ready", "failed"],
     default: "none",
   },
+  image_guidance: { type: String, default: null, maxlength: 500 },
   // Denormalised counters, kept in step with the Reaction collection
   read_count: { type: Number, default: 0 },
   reactions: {

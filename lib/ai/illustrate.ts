@@ -16,27 +16,35 @@ Rules:
 - Describe people by role, approximate age and clothing (e.g. "an elderly woman in a cotton saree"), never by name. Keep them generic and sketch-like, not portraits of real individuals.
 - No text, letters, signs, logos or watermarks in the scene.
 - Nothing violent, sad-graphic, or sexual, even if the story mentions it.
+- If a moderator's correction is given, follow it closely — it fixes a previous illustration — as long as it doesn't break the rules above.
 - Respond with the scene description only — no preamble, no quotes.`;
 
 // Step 1: condense the story into a short, privacy-safe scene description.
+// `guidance` is an optional moderator correction, e.g. "make the grandmother older".
 export async function describeScene(
   title: string,
-  body: string
+  body: string,
+  guidance?: string | null
 ): Promise<string> {
+  const correction = guidance?.trim()
+    ? `\n\nModerator's correction for this illustration: ${guidance.trim()}`
+    : "";
   const scene = await generateText(
     SCENE_SYSTEM_PROMPT,
-    `Title: ${title}\n\nStory:\n${body}`,
+    `Title: ${title}\n\nStory:\n${body}${correction}`,
     200
   );
   return scene.trim().replace(/^["']|["']$/g, "");
 }
 
 // Step 2: render the scene with Gemini's image model. Returns PNG bytes.
-export async function renderImage(scene: string): Promise<Buffer> {
+export async function renderImage(scene: string, guidance?: string | null): Promise<Buffer> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY is not set");
 
-  const prompt = `${scene}\n\nStyle: ${ILLUSTRATION_STYLE}. Wide landscape composition. No text or lettering.`;
+  // Repeat the correction here too: image models follow explicit asks better
+  const correction = guidance?.trim() ? `\n\nImportant: ${guidance.trim()}` : "";
+  const prompt = `${scene}${correction}\n\nStyle: ${ILLUSTRATION_STYLE}. Wide landscape composition. No text or lettering.`;
 
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:generateContent`,

@@ -7,6 +7,8 @@ import type { Metadata } from "next";
 import { authOptions } from "@/lib/auth";
 import { connectDB } from "@/lib/mongodb";
 import { Story } from "@/models/Story";
+import { authorActions } from "@/lib/storyLifecycle";
+import { AuthorStoryActions } from "./AuthorStoryActions";
 
 export const metadata: Metadata = { title: "My stories" };
 
@@ -15,6 +17,7 @@ const STATUS_BADGE: Record<string, { label: string; className: string }> = {
   approved: { label: "Published", className: "bg-green-100 text-green-700" },
   rejected: { label: "Not published", className: "bg-red-100 text-red-700" },
   human_review: { label: "Awaiting a reviewer", className: "bg-purple-100 text-purple-700" },
+  withdrawn: { label: "Withdrawn by you", className: "bg-sand-light text-muted" },
 };
 
 export default async function ProfilePage({
@@ -91,13 +94,6 @@ export default async function ProfilePage({
                       >
                         {story.title}
                       </Link>
-                    ) : story.status === "rejected" ? (
-                      <Link
-                        href={`/edit/${String(story._id)}`}
-                        className="font-semibold text-ink hover:text-terracotta-600 transition-colors"
-                      >
-                        {story.title}
-                      </Link>
                     ) : (
                       <p className="font-semibold text-ink">{story.title}</p>
                     )}
@@ -110,14 +106,16 @@ export default async function ProfilePage({
                         year: "numeric",
                       })}
                     </p>
-                    {story.status === "rejected" && (
-                      <Link
-                        href={`/edit/${String(story._id)}`}
-                        className="inline-block mt-3 text-sm font-medium text-terracotta-600 border border-terracotta-300 px-3 py-1 rounded-full hover:bg-terracotta-50 transition-colors"
-                      >
-                        ✏️ Edit and resubmit
-                      </Link>
+                    {story.status === "withdrawn" && (
+                      <p className="text-sm text-muted mt-1">
+                        Hidden from the site. Resubmit it as it is, or edit it first.
+                      </p>
                     )}
+                    <AuthorStoryActions
+                      storyId={String(story._id)}
+                      isPublished={isPublished}
+                      actions={authorActions(story.status)}
+                    />
                   </div>
                 </div>
               </div>

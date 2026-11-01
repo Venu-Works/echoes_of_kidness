@@ -132,11 +132,13 @@ const illustrationWorker = startWorker<IllustrationJobData>(
     }
 
     const start = Date.now();
-    console.log(`[Illustrator] Illustrating "${story.title}"`);
+    // A moderator's correction, if one was given when regenerating
+    const guidance = story.image_guidance;
+    console.log(`[Illustrator] Illustrating "${story.title}"${guidance ? ` with guidance: ${guidance}` : ""}`);
     try {
-      const scene = await describeScene(story.title, story.body);
+      const scene = await describeScene(story.title, story.body, guidance);
       console.log(`[Illustrator] Scene: ${scene}`);
-      const image = await renderImage(scene);
+      const image = await renderImage(scene, guidance);
       const url = await uploadStoryImage(image, storyId);
       await Story.findByIdAndUpdate(storyId, {
         image_url: url,
