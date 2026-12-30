@@ -67,7 +67,7 @@ export async function enqueueIllustration(storyId: string): Promise<void> {
 
 export async function moderationStoryIdsInFlight(): Promise<Set<string>> {
   if (queueBackend() === "mongo") return mongoInFlightStoryIds("moderation");
-  const jobs = await getRedisQueue("moderation").getJobs(["wait", "active", "delayed", "paused", "prioritized"]);
+  const jobs = await getRedisQueue("moderation").getJobs(["wait", "active", "delayed", "prioritized"]);
   return new Set(jobs.map((job) => (job.data as ModerationJobData).storyId));
 }
 
