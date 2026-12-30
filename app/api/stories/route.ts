@@ -28,7 +28,8 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url);
   const theme = searchParams.get("theme");
-  const page = Math.max(1, parseInt(searchParams.get("page") ?? "1"));
+  const parsedPage = Number(searchParams.get("page") ?? "1");
+  const page = Number.isSafeInteger(parsedPage) && parsedPage > 0 ? parsedPage : 1;
   const limit = 12;
 
   const query: Record<string, unknown> = { status: "approved" };
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest) {
 
   const [stories, total] = await Promise.all([
     Story.find(query)
-      .sort({ published_at: -1 })
+      .sort({ published_at: -1, _id: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .select("-body")

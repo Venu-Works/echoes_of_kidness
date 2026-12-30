@@ -15,12 +15,12 @@ export async function GET(req: NextRequest) {
   const limit = 20;
 
   const [stories, total] = await Promise.all([
-    Story.find({ status: "human_review" })
+    Story.find({ status: { $in: ["pending", "human_review"] } })
       .sort({ submitted_at: -1 })
       .skip((page - 1) * limit)
       .limit(limit)
       .lean(),
-    Story.countDocuments({ status: "human_review" }),
+    Story.countDocuments({ status: { $in: ["pending", "human_review"] } }),
   ]);
 
   // Attach moderation logs

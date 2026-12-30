@@ -165,6 +165,7 @@ export default async function StoryPage({
 
       {isAdmin && (
         <RegenerateImageButton
+          key={`${story._id}-${story.image_status}-${story.image_url}-${story.image_guidance}`}
           storyId={String(story._id)}
           imageStatus={story.image_status ?? "none"}
           currentGuidance={story.image_guidance ?? null}

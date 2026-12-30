@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const MAX_GUIDANCE = 500;
@@ -21,6 +21,12 @@ export function RegenerateImageButton({
   const [errorText, setErrorText] = useState<string | null>(null);
   const router = useRouter();
 
+  useEffect(() => {
+    if (state !== "queued" && state !== "delayed") return;
+    const timer = setInterval(() => router.refresh(), 5000);
+    return () => clearInterval(timer);
+  }, [state, router]);
+
   async function regenerate() {
     setState("loading");
     setErrorText(null);
@@ -30,7 +36,11 @@ export function RegenerateImageButton({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ guidance }),
       });
-      if (res.ok) return setState("queued");
+      if (res.ok) {
+        setState("queued");
+        router.refresh();
+        return;
+      }
       // 503 = queue unavailable; the story is still owed an image and the
       // worker will pick it up automatically
       if (res.status === 503) return setState("delayed");

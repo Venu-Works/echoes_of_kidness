@@ -61,12 +61,12 @@ export default async function AdminPage({
   await connectDB();
   const [stories, reviewCount, rejectedCount, newFeedback] = await Promise.all([
     tab === "review"
-      ? Story.find({ status: "human_review" }).sort({ submitted_at: -1 }).lean()
+      ? Story.find({ status: { $in: ["pending", "human_review"] } }).sort({ submitted_at: -1 }).lean()
       : Story.find({ status: "rejected", submitted_at: { $gte: since } })
           .sort({ submitted_at: -1 })
           .limit(50)
           .lean(),
-    Story.countDocuments({ status: "human_review" }),
+    Story.countDocuments({ status: { $in: ["pending", "human_review"] } }),
     Story.countDocuments({ status: "rejected", submitted_at: { $gte: since } }),
     // Only admins see feedback, so only count it for them
     canManageTeam(access) ? Feedback.countDocuments({ status: "new" }) : Promise.resolve(0),
@@ -119,6 +119,12 @@ export default async function AdminPage({
             Recently rejected ({rejectedCount})
           </Link>
         </div>
+        {tab === "review" && (
+          <p className="text-sm text-muted mt-3">
+            Includes stories waiting for AI checks and stories awaiting a human decision.
+            You can review either now.
+          </p>
+        )}
         {tab === "rejected" && (
           <p className="text-sm text-muted mt-3">
             Stories rejected in the last {REJECTED_WINDOW_DAYS} days. If the AI got it
@@ -130,7 +136,7 @@ export default async function AdminPage({
       {stories.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-xl border border-sand text-muted">
           {tab === "review"
-            ? "All clear! No stories need human review."
+            ? "All clear! No stories are waiting for review."
             : `No stories were rejected in the last ${REJECTED_WINDOW_DAYS} days.`}
         </div>
       ) : (
@@ -162,13 +168,21 @@ export default async function AdminPage({
                   )}
                 </p>
 
+                {tab === "review" && (
+                  <p className="text-sm text-muted mb-4">
+                    {story.status === "pending"
+                      ? "Waiting for AI checks. You can make a manual decision now."
+                      : "Awaiting a human decision."}
+                  </p>
+                )}
+
                 {/* Story body */}
                 <div className="bg-cream rounded-lg p-4 mb-4 text-sm text-ink leading-relaxed max-h-48 overflow-y-auto whitespace-pre-line">
                   {story.body}
                 </div>
 
                 {/* Moderation log */}
-                {log && (
+                {log && story.status !== "pending" && (log.safety_result || log.relevance_result || log.quality_result) && (
                   <div className="bg-purple-50 rounded-lg p-4 mb-4 text-xs space-y-3">
                     <p className="font-semibold text-purple-800">
                       AI moderation report

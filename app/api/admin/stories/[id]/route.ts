@@ -36,7 +36,9 @@ export async function PATCH(
     : { status: "rejected" };
   // Admins can approve stories waiting for review or overturn an AI
   // rejection; rejecting only applies to stories still waiting for review.
-  const allowedFrom = approving ? ["human_review", "rejected"] : ["human_review"];
+  const allowedFrom = approving
+    ? ["pending", "human_review", "rejected"]
+    : ["pending", "human_review"];
 
   let story;
   try {
@@ -65,7 +67,8 @@ export async function PATCH(
       admin_decision: approving ? "approved" : "rejected",
       admin_decided_by: access.email,
       admin_decided_at: new Date(),
-    }
+    },
+    { upsert: true }
   );
 
   let imageQueued = false;
